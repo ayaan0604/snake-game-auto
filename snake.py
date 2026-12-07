@@ -12,7 +12,7 @@ class Snake:
 
     
     def move_forward(self, grow = False):
-        '''shift head, move tail block at previous head position'''
+        
         x_old = self.head.x
         y_old = self.head.y
 
@@ -30,19 +30,19 @@ class Snake:
         self.head.x = x_new
         self.head.y = y_new
             
-        tail = self.body[-1]
-        x_tail_old , y_tail_old = tail.x, tail.y
+        new_block = self._get_new_block(x = x_old, y = y_old)
+        self.body.insert(1, new_block)
 
-        if len(self.body) != 1:
-            tail.x, tail.y = x_old, y_old
-            self.body.insert(1, tail)
-
+        if not grow:
             self.body.pop()
 
-        if grow:
-            self.body.append(self._get_new_block(x_tail_old, y_tail_old))
-            print("grown")
+        
             
+    def restart(self):
+        self.head.x, self.head.y = 0,0 
+        self.body = [self.head]
+        self.direction = 'right'
+    
     def move_up(self):
         if self.direction != "down":
             self.direction = 'up'

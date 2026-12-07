@@ -30,7 +30,38 @@ class Game:
             if event.key == pygame.K_RIGHT:
                 self.snake.move_right()
 
+    def collision(self, block1, block2) ->bool:
+        x1, y1 = block1.center
+        x2, y2 = block2.center
+
+        limit = config.BLOCK_SIZE//2
+
+        return (abs(x1-x2) < limit) and (abs(y1-y2) < limit )
+
+    def is_self_collision(self):
+        for block in self.snake.body:
+            if block is self.snake.head:
+                continue
+
+            if self.collision(self.snake.head, block):
+                return True
+
+    def is_wall_collision(self):
+        head = self.snake.head
+
+        if head.left < -1 or head.top< -1:
+            return True
+
+        if head.right> config.WINDOW_WIDTH or head.bottom > config.WINDOW_HEIGHT:
+            return True
+
+        return False
+
+    def restart(self):
+        self.snake.restart()
+
     def run(self):
+        step = 0
         
         while(self.RUNNING):
             self.ui.draw_game(self.snake.body)
@@ -38,10 +69,17 @@ class Game:
             for event in pygame.event.get():
                 self.handle_event(event)
             
-            self.snake.move_forward(grow=False)
+            self.snake.move_forward(grow= (step == 5))
             
-            time.sleep(0.5)
-           
+            time.sleep(0.1)
+
+            if self.is_self_collision() or self.is_wall_collision():
+                self.restart()
+
+            if step ==5:
+                step = 0
+            step+=1
+                
             
         pygame.quit()
 
