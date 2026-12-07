@@ -4,6 +4,8 @@ from config import config
 
 RUNNING = True
 
+
+
 if __name__ == "__main__":
     pygame.init()
 
