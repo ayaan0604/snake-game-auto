@@ -2,6 +2,7 @@ import pygame
 from config import config
 from ui import UI
 from snake import Snake
+from apple import Apple
 import time
 
 RUNNING = True
@@ -10,6 +11,7 @@ class Game:
     def __init__(self):
         self.ui = UI()
         self.snake = Snake(0,0)
+        self.apple = Apple(config.WINDOW_WIDTH//2, config.WINDOW_HEIGHT//2)
         self.RUNNING = True
 
     def handle_event(self, event):
@@ -34,7 +36,9 @@ class Game:
         x1, y1 = block1.center
         x2, y2 = block2.center
 
-        limit = config.BLOCK_SIZE//2
+
+        offset = 3
+        limit = config.BLOCK_SIZE//2 + offset
 
         return (abs(x1-x2) < limit) and (abs(y1-y2) < limit )
 
@@ -57,28 +61,49 @@ class Game:
 
         return False
 
+    def apple_collision(self):
+        return self.collision(block1=self.snake.head, block2= self.apple)
+        
+
+    def place_apple(self):
+        def valid():
+            for block in self.snake.body:
+                if self.collision(block1=self.apple, block2= block):
+                    return False
+            return True
+
+        while(not valid()):
+            self.apple.position_randomly()
+
+
     def restart(self):
         self.snake.restart()
+        self.apple.position_center()
 
     def run(self):
-        step = 0
         
         while(self.RUNNING):
-            self.ui.draw_game(self.snake.body)
+            self.ui.draw_game(self.snake.body, self.apple)
 
-            for event in pygame.event.get():
-                self.handle_event(event)
+           
+            grow = False
+            if self.apple_collision():
+                grow = True
+                self.place_apple()
+
             
-            self.snake.move_forward(grow= (step == 5))
+            self.snake.move_forward(grow = grow)
             
-            time.sleep(0.1)
 
             if self.is_self_collision() or self.is_wall_collision():
                 self.restart()
 
-            if step ==5:
-                step = 0
-            step+=1
+            for event in pygame.event.get():
+                self.handle_event(event)
+            
+
+            time.sleep(0.1)
+           
                 
             
         pygame.quit()

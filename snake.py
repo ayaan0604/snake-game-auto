@@ -1,17 +1,20 @@
 from blocks import Block
 from config import config
+import time
 
 class Snake:
     def __init__(self, head_x, head_y):
         self.head = Block(color= config.colors.BLUE,x = head_x, y = head_y)
         self.body = [self.head]
         self.direction = 'right'
+        
 
     def _get_new_block(self, x, y):
         return Block(color = config.colors.GREEN, x = x, y = y)
 
     
     def move_forward(self, grow = False):
+
         
         x_old = self.head.x
         y_old = self.head.y
@@ -35,6 +38,8 @@ class Snake:
 
         if not grow:
             self.body.pop()
+
+        self.last_moved = time.time()
 
         
             

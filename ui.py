@@ -15,7 +15,11 @@ class UI:
         for block in snake:
             pygame.draw.rect(self.screen, block.color, block)
 
-    def draw_game(self, snake):
+    def draw_apple(self, apple):
+        pygame.draw.rect(self.screen, apple.color, apple)
+
+    def draw_game(self, snake, apple):
         self.draw_screen()
         self.draw_snake(snake)
+        self.draw_apple(apple)
         pygame.display.flip()
