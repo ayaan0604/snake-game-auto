@@ -73,12 +73,13 @@ class Game:
             return True
 
         while(not valid()):
-            self.apple.position_randomly()
+            x,y = self.apple.position_randomly()
+            
 
 
     def restart(self):
-        self.snake.restart()
         self.apple.position_center()
+        self.snake.restart()
 
     def run(self):
         
@@ -95,12 +96,12 @@ class Game:
             self.snake.move_forward(grow = grow)
             
 
-            if self.is_self_collision() or self.is_wall_collision():
-                self.restart()
 
             for event in pygame.event.get():
                 self.handle_event(event)
             
+            if self.is_self_collision() or self.is_wall_collision():
+                self.restart()
 
             time.sleep(0.1)
            
@@ -111,42 +112,6 @@ class Game:
 
 
 if __name__ == "__main__":
-    # pygame.init()
-
-    # surface = pygame.display.set_mode((config.WINDOW_WIDTH,config.WINDOW_HEIGHT))
-    
-    # block = pygame.Rect(10,10, 10,10)
-
-    
-    while(False):
-        surface.fill(config.colors.BACKGROUND)
-        pygame.draw.rect(surface, config.colors.GREEN, block)
-        pygame.display.flip()
-
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                RUNNING = False
-
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
-                    print("Spacebar")
-                elif event.key == pygame.K_q:
-                    RUNNING = False
-
-                elif event.key == pygame.K_DOWN:
-                    block.y += 10
-                elif event.key == pygame.K_UP:
-                    block.y -= 10
-                elif event.key == pygame.K_LEFT:
-                    block.x -= 10
-                elif event.key == pygame.K_RIGHT:
-                    block.x += 10
-                
-
-            elif event.type == pygame.MOUSEBUTTONDOWN:
-                print(f"Mouse button {event.button} clicked at {event.pos}")
-
-    # pygame.quit()        
 
     game = Game()
     game.run()

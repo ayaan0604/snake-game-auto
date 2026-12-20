@@ -12,8 +12,8 @@ class Apple(Block):
         widht_blocks = config.WINDOW_WIDTH//config.BLOCK_SIZE
         height_blocks = config.WINDOW_HEIGHT//config.BLOCK_SIZE
 
-        block_x = random.randint(0, widht_blocks)
-        block_y = random.randint(0, height_blocks)
+        block_x = random.randint(0, widht_blocks-1)
+        block_y = random.randint(0, height_blocks-1)
 
         x,y = block_x * config.BLOCK_SIZE, block_y * config.BLOCK_SIZE
 
@@ -24,6 +24,6 @@ class Apple(Block):
 
     def position_center(self):
         self.x = config.WINDOW_WIDTH//2
-        self.height = config.WINDOW_HEIGHT//2
+        self.y = config.WINDOW_HEIGHT//2
 
     
