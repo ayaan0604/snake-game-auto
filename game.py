@@ -13,6 +13,7 @@ class Game:
         self.snake = Snake(0,0)
         self.apple = Apple(config.WINDOW_WIDTH//2, config.WINDOW_HEIGHT//2)
         self.RUNNING = True
+        self.score = 0
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
@@ -80,15 +81,18 @@ class Game:
     def restart(self):
         self.apple.position_center()
         self.snake.restart()
+        self.score = 0
 
     def run(self):
         
         while(self.RUNNING):
-            self.ui.draw_game(self.snake.body, self.apple)
+            self.ui.draw_game(self.snake.body, self.apple, self.score)
+
 
            
             grow = False
             if self.apple_collision():
+                self.score += 1
                 grow = True
                 self.place_apple()
 
