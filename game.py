@@ -14,6 +14,9 @@ class Game:
         self.apple = Apple(config.WINDOW_WIDTH//2, config.WINDOW_HEIGHT//2)
         self.RUNNING = True
         self.score = 0
+        self.clock = pygame.time.Clock()
+        self.frame_rate = 20
+    
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
@@ -21,18 +24,35 @@ class Game:
             return
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP:
-                self.snake.move_up()
-                
-            if event.key == pygame.K_DOWN:
-                self.snake.move_down()
 
-            if event.key == pygame.K_LEFT:
-                self.snake.move_left()
+            keydown_event_actions = {
+                pygame.K_UP : "up",
+                pygame.K_DOWN : "down",
+                pygame.K_LEFT : "left",
+                pygame.K_RIGHT : "right",
+            }
+            if event.key in keydown_event_actions:
+                self.snake.change_direction(keydown_event_actions[event.key])
 
-            if event.key == pygame.K_RIGHT:
-                self.snake.move_right()
+        
+               
+    def handle_action(self, action):
 
+        clockwise = ['up', 'right', 'down', 'left']
+
+        current_dir_idx = clockwise.index(self.snake.direction)
+
+        new_direction = self.snake.direction
+
+        if action == 'left':
+            new_direction = clockwise[ (current_dir_idx-1) % 4 ]
+        elif action == 'right':
+            new_direction = clockwise[ (current_dir_idx+1) % 4 ]
+
+        self.snake.change_direction(new_direction)
+
+        
+    
     def collision(self, block1, block2) ->bool:
         x1, y1 = block1.center
         x2, y2 = block2.center
@@ -83,31 +103,37 @@ class Game:
         self.snake.restart()
         self.score = 0
 
+    def play_next(self, action = None):
+        #action can be right, left, forward
+
+        self.ui.draw_game(self.snake.body, self.apple, self.score)
+        
+        grow = False
+        if self.apple_collision():
+            self.score += 1
+            grow = True
+            self.place_apple()
+
+        
+        self.snake.move_forward(grow = grow)
+
+        if action:
+            self.handle_action(action)
+
+        for event in pygame.event.get():
+            self.handle_event(event)
+        
+        if self.is_self_collision() or self.is_wall_collision():
+            self.restart()
+
+        self.clock.tick(self.frame_rate)
+
+        return self.RUNNING
+
     def run(self):
         
         while(self.RUNNING):
-            self.ui.draw_game(self.snake.body, self.apple, self.score)
-
-
-           
-            grow = False
-            if self.apple_collision():
-                self.score += 1
-                grow = True
-                self.place_apple()
-
-            
-            self.snake.move_forward(grow = grow)
-            
-
-
-            for event in pygame.event.get():
-                self.handle_event(event)
-            
-            if self.is_self_collision() or self.is_wall_collision():
-                self.restart()
-
-            time.sleep(0.1)
+            self.play_next()
            
                 
             

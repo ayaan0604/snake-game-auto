@@ -63,3 +63,14 @@ class Snake:
     def move_left(self):
         if self.direction != "right":
             self.direction = 'left'
+
+    def change_direction(self, direction):
+        action_map = {
+            'up' : self.move_up,
+            'down' : self.move_down,
+            'right' : self.move_right,
+            'left' : self.move_left
+        }
+
+        if direction in action_map:
+            action_map[direction]()
