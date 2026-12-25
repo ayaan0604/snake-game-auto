@@ -17,9 +17,15 @@ class Game:
         self.clock = pygame.time.Clock()
         self.frame_rate = 20
         self.frame_iteration = 0
+
+        self.manual_control = True
     
 
     def handle_event(self, event):
+
+        if not self.manual_control:
+            return
+
         if event.type == pygame.QUIT:
             self.RUNNING = False
             return
