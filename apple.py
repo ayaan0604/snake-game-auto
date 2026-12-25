@@ -12,8 +12,10 @@ class Apple(Block):
         widht_blocks = config.WINDOW_WIDTH//config.BLOCK_SIZE
         height_blocks = config.WINDOW_HEIGHT//config.BLOCK_SIZE
 
-        block_x = random.randint(0, widht_blocks-1)
-        block_y = random.randint(0, height_blocks-1)
+        border = 4
+        
+        block_x = random.randint(border, widht_blocks-border)
+        block_y = random.randint(border, height_blocks-border)
 
         x,y = block_x * config.BLOCK_SIZE, block_y * config.BLOCK_SIZE
 

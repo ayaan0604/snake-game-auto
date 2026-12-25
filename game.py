@@ -3,7 +3,7 @@ from config import config
 from ui import UI
 from snake import Snake
 from apple import Apple
-import time
+
 
 RUNNING = True
 
@@ -16,6 +16,7 @@ class Game:
         self.score = 0
         self.clock = pygame.time.Clock()
         self.frame_rate = 20
+        self.frame_iteration = 0
     
 
     def handle_event(self, event):
@@ -33,6 +34,9 @@ class Game:
             }
             if event.key in keydown_event_actions:
                 self.snake.change_direction(keydown_event_actions[event.key])
+
+            elif event.key == pygame.K_q:
+                self.RUNNING = False
 
         
                
@@ -53,7 +57,10 @@ class Game:
 
         
     
-    def collision(self, block1, block2) ->bool:
+    def collision(self, block1, block2=None) ->bool:
+        if block2 is None:
+            block2 = self.snake.head
+
         x1, y1 = block1.center
         x2, y2 = block2.center
 
@@ -63,16 +70,23 @@ class Game:
 
         return (abs(x1-x2) < limit) and (abs(y1-y2) < limit )
 
-    def is_self_collision(self):
+    def is_self_collision(self, head = None):
+        if head is None:
+            head = self.snake.head
+        
+
         for block in self.snake.body:
-            if block is self.snake.head:
+            if block is head:
                 continue
 
-            if self.collision(self.snake.head, block):
+            if self.collision(head, block):
                 return True
 
-    def is_wall_collision(self):
-        head = self.snake.head
+    def is_wall_collision(self, block = None):
+        if block is not None:
+            head = block
+        else:
+            head = self.snake.head
 
         if head.left < -1 or head.top< -1:
             return True
@@ -93,50 +107,87 @@ class Game:
                     return False
             return True
 
+        self.apple.position_randomly()
+
         while(not valid()):
-            x,y = self.apple.position_randomly()
+            self.apple.position_randomly()
             
 
 
     def restart(self):
-        self.apple.position_center()
+        self.place_apple()
         self.snake.restart()
         self.score = 0
+        self.RUNNING = True
+        self.frame_iteration = 0
 
     def play_next(self, action = None):
         #action can be right, left, forward
 
-        self.ui.draw_game(self.snake.body, self.apple, self.score)
+        self.frame_iteration += 1
+
+        reward = 0
         
         grow = False
         if self.apple_collision():
+            reward = 10
             self.score += 1
             grow = True
             self.place_apple()
 
         
-        self.snake.move_forward(grow = grow)
+        
 
         if action:
             self.handle_action(action)
 
         for event in pygame.event.get():
             self.handle_event(event)
+
+        self.snake.move_forward(grow = grow)
         
-        if self.is_self_collision() or self.is_wall_collision():
-            self.restart()
+        if (self.is_self_collision() or 
+            self.is_wall_collision() or 
+            self.frame_iteration > 100 * len(self.snake.body)
+        ):  
+            self.RUNNING = False
+            reward = -10
 
-        self.clock.tick(self.frame_rate)
+        self.ui.draw_game(self.snake.body, self.apple, self.score)
 
-        return self.RUNNING
+        #self.clock.tick(self.frame_rate)
+
+        return reward, not self.RUNNING , self.score
 
     def run(self):
         
         while(self.RUNNING):
-            self.play_next()
-           
-                
             
+                    
+            grow = False
+            if self.apple_collision():
+                self.score += 1
+                grow = True
+                self.place_apple()
+    
+            
+            self.snake.move_forward(grow = grow)
+    
+
+            for event in pygame.event.get():
+                self.handle_event(event)
+            
+            if self.is_self_collision() or self.is_wall_collision():
+                self.restart()
+
+
+            self.ui.draw_game(self.snake.body, self.apple, self.score)
+            self.clock.tick(self.frame_rate)
+    
+            
+    
+        
+    
         pygame.quit()
 
 

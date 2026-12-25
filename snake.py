@@ -1,6 +1,7 @@
 from blocks import Block
 from config import config
 import time
+import random
 
 class Snake:
     def __init__(self, head_x, head_y):
@@ -41,12 +42,23 @@ class Snake:
 
         self.last_moved = time.time()
 
-        
+    def _get_random_block(self):
+        widht_blocks = config.WINDOW_WIDTH//config.BLOCK_SIZE
+        height_blocks = config.WINDOW_HEIGHT//config.BLOCK_SIZE
+
+        spawn_boundry = 4
+
+        block_x = random.randint(spawn_boundry, widht_blocks-spawn_boundry)
+        block_y = random.randint(spawn_boundry, height_blocks-spawn_boundry)
+
+        x,y = block_x * config.BLOCK_SIZE, block_y * config.BLOCK_SIZE
+
+        return x,y
             
     def restart(self):
-        self.head.x, self.head.y = 0,0 
+        self.head.x, self.head.y = self._get_random_block()
         self.body = [self.head]
-        self.direction = 'right'
+        self.direction = random.choice(['up','down', 'left', 'right'])
     
     def move_up(self):
         if self.direction != "down":
