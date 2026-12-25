@@ -128,6 +128,7 @@ def train():
     record = 0
 
     agent = Agent()
+    agent.n_games = 500
     game = Game()
 
     if os.path.exists("saved_model.pkl"):
